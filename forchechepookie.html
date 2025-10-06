@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>For You, From Bunly 🤍</title>
+<style>
+  :root{
+    --bg1: #ffeef2;
+    --bg2: #fff6f9;
+    --accent: #ff6b88;
+  }
+  html,body{height:100%;margin:0;overflow:hidden;font-family: "Segoe UI", Roboto, system-ui, -apple-system, "Helvetica Neue", Arial;}
+  body{
+    background: linear-gradient(180deg,var(--bg1),var(--bg2));
+    display:flex;align-items:center;justify-content:center;
+  }
+  .center{position:relative;z-index:15;display:flex;align-items:center;justify-content:center;flex-direction:column;}
+  .heart-btn{
+    width:110px;height:110px;
+    position:relative;transform:rotate(45deg);
+    background:var(--accent);cursor:pointer;
+    border-radius:6px;box-shadow:0 18px 40px rgba(0,0,0,0.12);
+    animation:pulse 1800ms infinite;
+  }
+  .heart-btn::before,.heart-btn::after{
+    content:"";position:absolute;width:110px;height:110px;border-radius:50%;background:var(--accent);
+  }
+  .heart-btn::before{top:-55px;left:0}
+  .heart-btn::after{top:0;left:-55px}
+  @keyframes pulse{0%,100%{transform:rotate(45deg) scale(1)}50%{transform:rotate(45deg) scale(1.12)}}
+  .hint{margin-top:14px;color:#6b6b6b;font-size:15px;z-index:15}
+  .envelope{position:fixed;left:50%;top:52%;transform:translate(-50%,-50%) scale(0);width:360px;height:240px;border-radius:10px;background:#fff;border:2px solid #f0dce3;box-shadow:0 28px 80px rgba(30,30,30,0.12);transition:transform 700ms cubic-bezier(.2,.9,.3,1);z-index:18;overflow:hidden;}
+  .envelope.open{transform:translate(-50%,-50%) scale(1)}
+  .flap{position:absolute;top:0;left:0;width:100%;height:52%;background:linear-gradient(180deg,#ffdce6,#ffc8da);transform-origin:top;transition: transform 700ms ease;}
+  .envelope.open .flap{transform:rotateX(180deg)}
+  .paper{position:absolute;left:8%;top:120%;width:84%;height:86%;background:#fffdf7;padding:20px;box-sizing:border-box;border-radius:6px;transition:top 700ms cubic-bezier(.2,.9,.3,1) 120ms;font-size:15px;line-height:1.45;color:#222;overflow:auto;}
+  .envelope.open .paper{top:10%;}
+  .signature{margin-top:12px;font-style:italic;color:#666;text-align:right}
+  .raining-hearts{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden;}
+  .raining-hearts .rh{position:absolute;width:16px;height:16px;transform:rotate(45deg);background:var(--accent);border-radius:3px;opacity:0.9;}
+  .raining-hearts .rh:before,.raining-hearts .rh:after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:var(--accent);}
+  .raining-hearts .rh:before{top:-8px;left:0}
+  .raining-hearts .rh:after{top:0;left:-8px}
+  #confettiCanvas{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:40}
+  @media (max-width:420px){.envelope{width:300px;height:200px}.heart-btn{width:90px;height:90px}}
+</style>
+</head>
+<body>
+
+<div class="raining-hearts" id="rainingHearts"></div>
+
+<div class="center">
+  <div class="heart-btn" id="heart"></div>
+  <div class="hint">Click the heart to open your letter 💌</div>
+</div>
+
+<div class="envelope" id="envelope">
+  <div class="flap"></div>
+  <div class="paper">
+    <p>Hey bb cheche, I know things might feel heavy right now, but please remember you don’t have to face it alone. You’re such a strong, kind, and beautiful soul, even when you don’t feel like it and I want to remind you that you have a beautiful smiles, so please smile more and let it shine. Take a deep breath bb, I just want you to know I’m here, no matter what. You’ve got me, always by your side🤍</p>
+    <p class="signature">– from your sweet boy, Bunly</p>
+  </div>
+</div>
+
+<canvas id="confettiCanvas"></canvas>
+
+<audio id="bgMusic">
+  <source src="a-thousand-years-cristina-perri-mp3.mp3" type="audio/mpeg" />
+</audio>
+
+<script>
+const rainContainer = document.getElementById('rainingHearts');
+function makeRainHeart(){
+  const h=document.createElement('div');
+  h.className='rh';
+  const size=10+Math.random()*20;
+  h.style.width=size+'px';h.style.height=size+'px';
+  h.style.left=Math.random()*100+'vw';
+  h.style.top=-20+'px';
+  rainContainer.appendChild(h);
+  const fall=5+Math.random()*5;
+  h.animate([{transform:`translateY(0)`},{transform:`translateY(110vh)`}],{duration:fall*1000,iterations:1,easing:'linear'});
+  setTimeout(()=>h.remove(),fall*1000);
+}
+setInterval(makeRainHeart,200);
+
+const heart=document.getElementById('heart');
+const envelope=document.getElementById('envelope');
+const music=document.getElementById('bgMusic');
+const canvas=document.getElementById('confettiCanvas');
+const ctx=canvas.getContext('2d');
+canvas.width=innerWidth;canvas.height=innerHeight;
+
+heart.addEventListener('click',()=>{
+  envelope.classList.add('open');
+  music.play();
+  launchConfetti(100);
+  heart.style.display='none';
+
+  // Clear canvas after 4 seconds
+  setTimeout(() => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }, 4000);
+});
+
+function launchConfetti(count){
+  for(let i=0;i<count;i++){
+    const x=Math.random()*canvas.width;
+    const y=Math.random()*canvas.height/2;
+    const r=Math.random()*4+2;
+    const dx=(Math.random()-0.5)*6;
+    const dy=Math.random()*3+2;
+    drawConfetti(x,y,dx,dy,r);
+  }
+}
+
+function drawConfetti(x, y, dx, dy, r) {
+  const colors = ['#ff6b88', '#ffd166', '#9ad3bc', '#9bd3ff', '#f4a7c0'];
+  const color = colors[Math.floor(Math.random() * colors.length)];
+  let life = 0;
+  const maxLife = 100;
+
+  function animate() {
+    if (life > maxLife) return;
+
+    // Clear the previous confetti dot
+    ctx.clearRect(x + dx * (life - 1) - r - 1, y + dy * (life - 1) - r - 1, r * 2 + 2, r * 2 + 2);
+
+    // Draw the current dot
+    ctx.beginPath();
+    ctx.arc(x + dx * life, y + dy * life, r, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+
+    life++;
+    requestAnimationFrame(animate);
+  }
+
+  animate();
+}
+</script>
+</body>
+</html>
+
